@@ -27,7 +27,15 @@ var VlanManager = GObject.registerClass(
             this.container = new PopupMenu.PopupSubMenuMenuItem("VLAN", true);
             this.container.icon.icon_name = 'network-wired-symbolic';
             this.menu = this.container.menu;
-            Main.panel.statusArea.aggregateMenu.menu.addMenuItem(this.container, 9);
+            
+            // Access the aggregate menu through the status area
+            const statusArea = Main.panel.statusArea;
+            if (statusArea.aggregateMenu && statusArea.aggregateMenu.menu) {
+                statusArea.aggregateMenu.menu.addMenuItem(this.container, 9);
+            } else if (statusArea.quickSettings) {
+                // Fallback for newer GNOME versions
+                statusArea.quickSettings.menu.addMenuItem(this.container, 9);
+            }
     
             // Register a callback when the VLAN section is pressed to open it
             this.menu.connect('open-state-changed', (menu, isOpen) => {
@@ -108,7 +116,9 @@ var VlanManager = GObject.registerClass(
 
         // Remove VLAN section
         destroy() {
-            this.container.destroy();
+            if (this.container) {
+                this.container.destroy();
+            }
         }
 
     }
@@ -128,6 +138,8 @@ function enable() {
 
 // When the user disables this extension
 function disable() {
-    vlanIndicator.destroy();
-    vlanIndicator = null;
+    if (vlanIndicator) {
+        vlanIndicator.destroy();
+        vlanIndicator = null;
+    }
 }
